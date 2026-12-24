@@ -136,13 +136,28 @@ uci commit openclash
 
 ## 效果验证
 
-从客户端分别请求 Claude 全链路与常规站点，检查 OpenClash 日志 `/tmp/openclash.log`：
+### 关键要求：Claude 必须全链路走美国节点
+
+访问 Claude 时，**不仅主站与 API（`claude.ai`、`api.anthropic.com`），控制台与登录认证等所有周边链路（`console.anthropic.com`、`anthropic.auth0.com`、CDN 等）都必须统一命中 `RuleSet(AI)` 并走 `AI[US]`**，不能出现主站走美国、Auth0 登录或静态资源掉进 `Final`（如新加坡/香港）的情况，否则容易触发地区风控或登录异常。
+
+建议验证方式：
+
+1. **在局域网客户端发起全链路请求**（含强行直连 `anthropic.auth0.com` 真实 IP，用于验证 OpenClash `sniffer` 兜底生效）：
+   ```sh
+   curl -sI https://claude.ai >/dev/null
+   curl -sI https://api.anthropic.com >/dev/null
+   curl -sI https://console.anthropic.com >/dev/null
+   curl -sI https://anthropic.auth0.com >/dev/null
+   # 模拟客户端绕过路由器 DNS 直连 IP，验证 TLS SNI 嗅探是否仍命中 AI[US]
+   curl -sI --resolve "anthropic.auth0.com:443:172.64.150.238" https://anthropic.auth0.com >/dev/null
+   ```
+2. **检查路由器 OpenClash 日志 `/tmp/openclash.log`**，确认全部命中预期规则（不得出现 `match Match using Final`）：
 
 ```text
 claude.ai:443           --> match RuleSet(AI)      using AI[US]
 api.anthropic.com:443   --> match RuleSet(AI)      using AI[US]
 console.anthropic.com   --> match RuleSet(AI)      using AI[US]
-anthropic.auth0.com:443 --> match RuleSet(AI)      using AI[US]
+anthropic.auth0.com:443 --> match RuleSet(AI)      using AI[US]  # 正常访问与直连 IP 嗅探兜底均须命中 AI[US]
 api.openai.com:443      --> match RuleSet(AI)      using AI[US]
 www.youtube.com:443     --> match RuleSet(YouTube) using YouTube[SG]
 www.baidu.com:443       --> match GeoIP(cn)        using DIRECT
