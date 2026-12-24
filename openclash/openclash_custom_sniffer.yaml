@@ -1,0 +1,33 @@
+# 目标路径：/etc/openclash/custom/openclash_custom_sniffer.yaml
+# 作用：配合 OpenClash 原生 Meta 域名嗅探，防止客户端绕过路由器 DNS 直连 IP 时
+#       导致 Claude Auth0 / OpenAI 等周边域名掉进 Final 策略组
+# 配套 UCI 配置：
+#   uci set openclash.config.enable_meta_sniffer='1'
+#   uci set openclash.config.enable_meta_sniffer_pure_ip='1'
+#   uci set openclash.config.enable_meta_sniffer_custom='1'
+#   uci commit openclash
+
+sniffer:
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    QUIC:
+      ports: [443]
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+  force-domain:
+    - "+.netflix.com"
+    - "+.nflxvideo.net"
+    - "+.amazonaws.com"
+    - "+.media.dssott.com"
+  skip-domain:
+    # 跳过米家智能家居与 Apple 推送等域名，避免设备离线或推送异常
+    - Mijia Cloud
+    - dlg.io.mi.com
+    - "+.oray.com"
+    - "+.sunlogin.net"
+    - "+.push.apple.com"

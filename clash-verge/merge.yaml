@@ -1,0 +1,33 @@
+# Clash Verge Rev / Mihomo 桌面端复用合并配置（Merge）
+# 用法：在 Clash Verge Rev 的「订阅 -> 全局扩展配置 (Merge)」中粘贴以下片段
+# 前提：你的订阅中已包含 US / JP / SG / TW / Proxies / YouTube 等策略组；若名称不同请按需修改
+
+prepend-proxy-groups:
+  - name: AI
+    type: select
+    proxies:
+      - US
+      - JP
+      - SG
+      - TW
+      - Proxies
+
+rule-providers:
+  AI:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/hufans/ai-clash-rules/main/rules/AI.list
+    path: ./ruleset/AI.list
+    interval: 86400
+  YouTube:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/hufans/ai-clash-rules/main/rules/YouTube.list
+    path: ./ruleset/YouTube.list
+    interval: 86400
+
+prepend-rules:
+  - RULE-SET,AI,AI
+  - RULE-SET,YouTube,YouTube
