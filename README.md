@@ -5,6 +5,7 @@
 核心目标：
 - **Claude / Anthropic 全链路**（主站、API、Console、Auth0 登录、CDN、官方 IP 段/ASN）与 **OpenAI / Gemini / Copilot / Grok / Perplexity** 等统一走独立 `AI` 策略组（默认首选 `US`），避免掉进 `Final` 或触发地区风控。
 - **YouTube** 拆分独立规则集，走低延迟地区（如 `SG`），与 AI 节点解耦。
+- **全局覆写、避免被订阅覆盖**：所有规则与策略组均通过**全局配置**注入（OpenClash 全局覆写脚本 / Clash Verge 全局扩展配置），**不要直接修改单个机场订阅拉取下来的 YAML 文件**，否则订阅自动或手动更新时改动会被上游直接覆盖；写入全局配置后，无论订阅如何更新或更换机场，规则都能持续生效。
 - 提供 **OpenClash 持久化覆写脚本 + Meta TLS 域名嗅探配置 + 单设备彻底绕过（含 DNS 防 Fake-IP 劫持）模板**，订阅更新或重启路由器后配置不丢失。
 
 ---
@@ -61,7 +62,9 @@ rules:
 
 ---
 
-### 方式二：OpenWRT OpenClash 软路由一键部署
+### 方式二：OpenWRT OpenClash 软路由一键部署（推荐：全局覆写，不改单个订阅 YAML）
+
+> **重要原则**：请将规则注入逻辑统一写入全局覆写脚本 `/etc/openclash/custom/openclash_custom_overwrite.sh`，**不要直接编辑 `/etc/openclash/config/<订阅名>.yaml`**。单个订阅的 YAML 在每次更新订阅时都会被上游覆盖，而全局覆写脚本会在每次启动和订阅更新后自动重新注入规则，保证配置持久化且跨订阅通用。
 
 1. **下载覆写脚本与嗅探配置到路由器**（SSH 登录 OpenWRT）：
 
@@ -93,7 +96,7 @@ uci commit openclash
 
 ### 方式三：Clash Verge Rev（macOS / Windows / Linux）
 
-直接复制 [`clash-verge/merge.yaml`](clash-verge/merge.yaml) 内容粘贴到 Clash Verge Rev 的 **全局扩展配置（Merge）** 中即可复用。
+请将 [`clash-verge/merge.yaml`](clash-verge/merge.yaml) 的内容写入 Clash Verge Rev 的 **全局扩展配置（Global Merge）**，而不是单个订阅自身的编辑 YAML 中——这样在订阅自动更新或切换不同订阅时，AI 与 YouTube 分流规则均不会被覆盖，可全局持续复用。
 
 > 注意：在局域网已使用 OpenClash 软路由时，请关闭本机 Clash Verge 的 TUN 与系统代理（或直接退出），避免双层 Fake-IP 冲突。
 
