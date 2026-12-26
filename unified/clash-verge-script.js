@@ -1,10 +1,7 @@
 // Clash Verge Rev 全局扩展脚本（Global Script）— 脱敏通用版
-// 用途：彻底丢弃任意机场自带的杂乱分组和规则，仅保留机场节点并按地区整理，
-//       统一重建与 OpenWRT OpenClash 100% 一致的固定策略组和全套规则。
-// 使用方法：
-//   1. 在 Clash Verge Rev -> 订阅 -> 右键「全局扩展脚本」粘贴本文件
-//   2. 仅需修改下方 CUSTOM_PROXIES 里的服务器 IP 和密码（不要提交到公开仓库！）
-//   3. 以后改规则只需改 GitHub hufans/ai-clash-rules/rules/*.list，所有设备自动同步！
+// 设计原则：直接 import MetaCubeX 官方每日维护的社区规则集（零重复造轮子），
+//           仅叠加 1 个极简 Claude Code 特调补丁（Claude-Extra.list），
+//           并统一重写任意机场的杂乱分组，与 OpenWRT OpenClash 保持 100% 一致。
 
 const CUSTOM_PROXIES = [
   {
@@ -34,18 +31,17 @@ const DIRECT_VPS_IPS = [
   // "<YOUR_VPS_IP>/32",
 ];
 
-// 过滤掉机场订阅里的无效信息提示行
 const EXCLUDE_REGEX = /剩余|流量|到期|过期|套餐|官网|网址|更新|订阅|重置|群组|通知|Traffic|Expire|Reset|Website/i;
 
 function main(config) {
-  // 1. 保留机场有效节点，注入自建节点（去重）
+  // 1. 保留机场有效节点，注入自建节点
   const customNames = new Set(CUSTOM_PROXIES.map((p) => p.name));
   const airportProxies = (config.proxies || []).filter(
     (p) => p && p.name && !customNames.has(p.name) && !EXCLUDE_REGEX.test(p.name)
   );
   config.proxies = [...CUSTOM_PROXIES, ...airportProxies];
 
-  // 2. 按地区自动归类机场节点（完全无视机场原分组）
+  // 2. 按地区归类机场节点（完全丢弃机场原有分组）
   const airportNames = airportProxies.map((p) => p.name);
   const pick = (re) => airportNames.filter((n) => re.test(n));
 
@@ -74,7 +70,7 @@ function main(config) {
     regionGroups.push({ name: "🌐 Airport-All", type: "select", proxies: airportNames });
   }
 
-  // 3. 强制重建全设备统一的固定业务策略组
+  // 3. 重建全设备统一的固定业务策略组
   const nonUsRegions = availableRegions.filter((r) => r !== "🇺🇸 US");
   config["proxy-groups"] = [
     {
@@ -122,49 +118,41 @@ function main(config) {
     ...regionGroups,
   ];
 
-  // 4. 统一挂载规则集（自定义规则来自 hufans/ai-clash-rules + 基础直连来自 Loyalsoldier，均走 jsDelivr CDN 稳定直达）
-  const MY_RAW = "https://cdn.jsdelivr.net/gh/hufans/ai-clash-rules@main/rules";
-  const LS_CDN = "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release";
+  // 4. 直接 import MetaCubeX 官方规则集 + 仅 1 个 Claude Code 特调补丁
+  const META = "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo";
+  const EXTRA = "https://cdn.jsdelivr.net/gh/hufans/ai-clash-rules@main/rules/Claude-Extra.list";
 
   config["rule-providers"] = {
-    CustomDirect: { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/Direct.list`, path: "./ruleset/CustomDirect.list", interval: 86400 },
-    StrictHome:   { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/StrictHome.list`, path: "./ruleset/StrictHome.list", interval: 86400 },
-    Claude:       { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/Claude.list`, path: "./ruleset/Claude.list", interval: 86400 },
-    OtherAI:      { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/OtherAI.list`, path: "./ruleset/OtherAI.list", interval: 86400 },
-    CustomProxy:  { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/Proxy.list`, path: "./ruleset/CustomProxy.list", interval: 86400 },
-    YouTube:      { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/YouTube.list`, path: "./ruleset/YouTube.list", interval: 86400 },
-    Telegram:     { type: "http", behavior: "classical", format: "text", url: `${MY_RAW}/Telegram.list`, path: "./ruleset/Telegram.list", interval: 86400 },
-    TelegramCIDR: { type: "http", behavior: "ipcidr", format: "yaml", url: `${LS_CDN}/telegramcidr.txt`, path: "./ruleset/telegramcidr.yaml", interval: 86400 },
-    Private:      { type: "http", behavior: "domain", format: "yaml", url: `${LS_CDN}/private.txt`, path: "./ruleset/private.yaml", interval: 86400 },
-    LanCIDR:      { type: "http", behavior: "ipcidr", format: "yaml", url: `${LS_CDN}/lancidr.txt`, path: "./ruleset/lancidr.yaml", interval: 86400 },
-    Apple:        { type: "http", behavior: "domain", format: "yaml", url: `${LS_CDN}/apple.txt`, path: "./ruleset/apple.yaml", interval: 86400 },
-    iCloud:       { type: "http", behavior: "domain", format: "yaml", url: `${LS_CDN}/icloud.txt`, path: "./ruleset/icloud.yaml", interval: 86400 },
-    ChinaDirect:  { type: "http", behavior: "domain", format: "yaml", url: `${LS_CDN}/direct.txt`, path: "./ruleset/direct.yaml", interval: 86400 },
-    ChinaCIDR:    { type: "http", behavior: "ipcidr", format: "yaml", url: `${LS_CDN}/cncidr.txt`, path: "./ruleset/cncidr.yaml", interval: 86400 },
+    ClaudeExtra: { type: "http", behavior: "classical", format: "text", url: EXTRA, path: "./ruleset/Claude-Extra.list", interval: 86400 },
+    Anthropic:   { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/anthropic.yaml`, path: "./ruleset/anthropic.yaml", interval: 86400 },
+    "AI-NonCN":  { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/category-ai-!cn.yaml`, path: "./ruleset/ai-noncn.yaml", interval: 86400 },
+    YouTube:     { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/youtube.yaml`, path: "./ruleset/youtube.yaml", interval: 86400 },
+    Telegram:    { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/telegram.yaml`, path: "./ruleset/telegram.yaml", interval: 86400 },
+    TelegramIP:  { type: "http", behavior: "ipcidr",    format: "yaml", url: `${META}/geoip/telegram.yaml`, path: "./ruleset/telegram-ip.yaml", interval: 86400 },
+    Private:     { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/private.yaml`, path: "./ruleset/private.yaml", interval: 86400 },
+    PrivateIP:   { type: "http", behavior: "ipcidr",    format: "yaml", url: `${META}/geoip/private.yaml`, path: "./ruleset/private-ip.yaml", interval: 86400 },
+    AppleCN:     { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/apple-cn.yaml`, path: "./ruleset/apple-cn.yaml", interval: 86400 },
+    China:       { type: "http", behavior: "domain",    format: "yaml", url: `${META}/geosite/cn.yaml`, path: "./ruleset/cn.yaml", interval: 86400 },
+    ChinaIP:     { type: "http", behavior: "ipcidr",    format: "yaml", url: `${META}/geoip/cn.yaml`, path: "./ruleset/cn-ip.yaml", interval: 86400 },
   };
 
-  // 5. 全设备 100% 统一规则表（完全丢弃机场原有规则）
+  // 5. 极简统一规则顺序（Anthropic 优先于 AI-NonCN 实现 Claude 与其他 AI 分离）
   config.rules = [
     ...DIRECT_VPS_IPS.map((cidr) => `IP-CIDR,${cidr},DIRECT,no-resolve`),
-    "RULE-SET,CustomDirect,DIRECT",
-    "RULE-SET,StrictHome,🟣 Claude",
-    "RULE-SET,Claude,🟣 Claude",
-    "RULE-SET,OtherAI,🤖 Other-AI",
-    "RULE-SET,CustomProxy,🌍 Proxy",
+    "RULE-SET,ClaudeExtra,🟣 Claude",
+    "RULE-SET,Anthropic,🟣 Claude",
+    "RULE-SET,AI-NonCN,🤖 Other-AI",
     "RULE-SET,YouTube,📺 YouTube",
     "RULE-SET,Telegram,✈️ Telegram",
-    "RULE-SET,TelegramCIDR,✈️ Telegram,no-resolve",
+    "RULE-SET,TelegramIP,✈️ Telegram,no-resolve",
     "RULE-SET,Private,DIRECT",
-    "RULE-SET,LanCIDR,DIRECT,no-resolve",
-    "RULE-SET,Apple,DIRECT",
-    "RULE-SET,iCloud,DIRECT",
-    "RULE-SET,ChinaDirect,DIRECT",
-    "RULE-SET,ChinaCIDR,DIRECT,no-resolve",
-    "GEOIP,CN,DIRECT",
+    "RULE-SET,PrivateIP,DIRECT,no-resolve",
+    "RULE-SET,AppleCN,DIRECT",
+    "RULE-SET,China,DIRECT",
+    "RULE-SET,ChinaIP,DIRECT,no-resolve",
     "MATCH,🐟 Final",
   ];
 
-  // 6. DNS 防环路基础保障
   config.dns = {
     enable: true,
     ipv6: false,

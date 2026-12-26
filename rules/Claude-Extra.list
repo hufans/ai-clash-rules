@@ -1,0 +1,22 @@
+# NAME: Claude-Extra
+# MAINTAINER: hufans
+# UPDATED: 2026-12-26
+# FORMAT: Clash / Mihomo classical rules (text)
+# PURPOSE: Minimal Claude Code / Anthropic patch on top of official MetaCubeX geosite/anthropic.yaml
+#          (covers Auth0 login, telemetry/CDN, official Anthropic IP/ASN, and IP check site)
+
+# > Claude Code / Auth0 / Statsig / Datadog 周边链路（社区 geosite/anthropic 常漏项）
+DOMAIN,anthropic.auth0.com
+DOMAIN,anthropic-com.ghost.io
+DOMAIN,cdn.usefathom.com
+DOMAIN,browser-intake-us5-datadoghq.com
+DOMAIN,anthropic.com.cdn.cloudflare.net
+DOMAIN-SUFFIX,statsigapi.net
+
+# > Anthropic 官方 IP 段与 ASN（防 Claude Code / API 直连 IP 逃逸）
+IP-CIDR,160.79.104.0/21,no-resolve
+IP-CIDR6,2607:6bc0::/32,no-resolve
+IP-ASN,399358,no-resolve
+
+# > IP 纯净度检测站（与 Claude 保持同出口方便验真）
+DOMAIN-SUFFIX,net.coffee
