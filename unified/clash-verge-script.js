@@ -122,8 +122,8 @@ function main(config) {
     ...regionGroups,
   ];
 
-  // 4. 统一挂载规则集（自定义规则来自 hufans/ai-clash-rules + 基础直连来自 Loyalsoldier）
-  const MY_RAW = "https://raw.githubusercontent.com/hufans/ai-clash-rules/main/rules";
+  // 4. 统一挂载规则集（自定义规则来自 hufans/ai-clash-rules + 基础直连来自 Loyalsoldier，均走 jsDelivr CDN 稳定直达）
+  const MY_RAW = "https://cdn.jsdelivr.net/gh/hufans/ai-clash-rules@main/rules";
   const LS_CDN = "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release";
 
   config["rule-providers"] = {
