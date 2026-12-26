@@ -1,0 +1,8 @@
+# NAME: StrictHome
+# MAINTAINER: hufans
+# UPDATED: 2026-12-26
+# FORMAT: Clash / Mihomo classical rules (text)
+# PURPOSE: Extra domains that strictly require a US residential IP (routes to 🟣 Claude / Home-Auto)
+# Add one rule per line whenever you encounter a strict site, e.g.:
+# DOMAIN-SUFFIX,example.com
+DOMAIN,strict-home-placeholder.invalid

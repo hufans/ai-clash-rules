@@ -1,0 +1,42 @@
+# NAME: Claude
+# MAINTAINER: hufans
+# UPDATED: 2026-12-26
+# FORMAT: Clash / Mihomo classical rules (text)
+# PURPOSE: Strict residential-IP routing for Claude / Anthropic full access chain (+ IP purity test site)
+
+# > Claude / Anthropic 核心（主站、API、控制台、Claude Code、Auth0 登录、CDN、遥测与官方 IP/ASN）
+DOMAIN,api.anthropic.com
+DOMAIN,cdn.anthropic.com
+DOMAIN,mcp.anthropic.com
+DOMAIN,console.anthropic.com
+DOMAIN,workbench.anthropic.com
+DOMAIN,platform.claude.com
+DOMAIN,code.claude.com
+DOMAIN,support.claude.com
+DOMAIN,status.claude.com
+DOMAIN,downloads.claude.ai
+DOMAIN,anthropic.auth0.com
+DOMAIN,anthropic-com.ghost.io
+DOMAIN,statsig.anthropic.com
+DOMAIN,cdn.usefathom.com
+DOMAIN,browser-intake-us5-datadoghq.com
+DOMAIN,anthropic.com.cdn.cloudflare.net
+DOMAIN,servd-anthropic-website.b-cdn.net
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,claude.com
+DOMAIN-SUFFIX,clau.de
+DOMAIN-SUFFIX,claudeusercontent.com
+DOMAIN-SUFFIX,claudemcpclient.com
+DOMAIN-SUFFIX,trust.anthropic.com
+DOMAIN-SUFFIX,statsigapi.net
+IP-CIDR,160.79.104.0/21,no-resolve
+IP-CIDR6,2607:6bc0::/32,no-resolve
+IP-ASN,399358,no-resolve
+
+# > Claude 关键词兜底
+DOMAIN-KEYWORD,claude
+DOMAIN-KEYWORD,anthropic
+
+# > IP 纯净度检测站（与 Claude 保持同出口方便验真）
+DOMAIN-SUFFIX,net.coffee

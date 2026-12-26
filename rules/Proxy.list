@@ -1,0 +1,11 @@
+# NAME: Proxy
+# MAINTAINER: hufans
+# UPDATED: 2026-12-26
+# FORMAT: Clash / Mihomo classical rules (text)
+# PURPOSE: High-priority custom PROXY domains (routes to 🌍 Proxy / US VPS direct)
+# Add one rule per line whenever a site needs forced proxy, e.g.:
+# DOMAIN-SUFFIX,example.com
+
+DOMAIN-SUFFIX,github.com
+DOMAIN-SUFFIX,githubusercontent.com
+DOMAIN-SUFFIX,githubassets.com
