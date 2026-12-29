@@ -139,6 +139,8 @@ function main(config) {
   // 5. 极简统一规则顺序（Anthropic 优先于 AI-NonCN 实现 Claude 与其他 AI 分离）
   config.rules = [
     ...DIRECT_VPS_IPS.map((cidr) => `IP-CIDR,${cidr},DIRECT,no-resolve`),
+    "DOMAIN,mask.icloud.com,REJECT",
+    "DOMAIN,mask-h2.icloud.com,REJECT",
     "RULE-SET,ClaudeExtra,🟣 Claude",
     "RULE-SET,Anthropic,🟣 Claude",
     "RULE-SET,AI-NonCN,🤖 Other-AI",

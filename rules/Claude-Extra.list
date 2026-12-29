@@ -5,7 +5,8 @@
 # PURPOSE: Minimal Claude Code / Anthropic patch on top of official MetaCubeX geosite/anthropic.yaml
 #          (covers Auth0 login, telemetry/CDN, official Anthropic IP/ASN, and IP check site)
 
-# > Claude Code / Auth0 / Statsig / Datadog 周边链路（社区 geosite/anthropic 常漏项）
+# > Claude Code / Auth0 / Statsig / Datadog / Turnstile 人机验证（社区 geosite/anthropic 常漏项）
+DOMAIN,challenges.cloudflare.com
 DOMAIN,anthropic.auth0.com
 DOMAIN,anthropic-com.ghost.io
 DOMAIN,cdn.usefathom.com
