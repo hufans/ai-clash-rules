@@ -76,7 +76,7 @@ function main(config) {
     {
       name: "🟣 Claude",
       type: "select",
-      proxies: ["🏡 Home-Auto", "🏡 Home-9929", "🇺🇸 Yunyoo-9929-Direct", "🌍 Proxy"],
+      proxies: ["🏡 Home-9929", "🏡 Home-Auto", "🇺🇸 Yunyoo-9929-Direct", "🌍 Proxy"],
     },
     {
       name: "🤖 Other-AI",
